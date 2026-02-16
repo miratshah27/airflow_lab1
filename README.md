@@ -1,4 +1,4 @@
-# MLOps-Lab2-Airflow-Lab1
+# Airflow-Lab1
 
 This repository contains a small Airflow DAG and helper tasks that demonstrate a simple ML workflow:
 
