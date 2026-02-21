@@ -1,73 +1,124 @@
-# Airflow-Lab1
+# Airflow Lab 1 — Wine Dataset Clustering DAG
 
-This repository contains a small Airflow DAG and helper tasks that demonstrate a simple ML workflow:
+This repository contains a small Apache Airflow DAG that demonstrates a simple machine learning workflow:
 
-- load the Wine dataset
-- preprocess (MinMax scaling)
-- run KMeans across a range of K to compute SSE (inertia) and determine an elbow
-- save scaler and model artifacts under `dags/model/` on docker image 
+- Load the Wine dataset
+- Preprocess data using MinMax scaling
+- Train KMeans models across a range of K values to compute SSE (inertia) and determine the elbow point
+- Save scaler and model artifacts under `dags/model/` within the Docker-based Airflow environment
 
-The code uses a JSON-safe XCom pattern (base64-encoded pickled payloads) so complex objects can be passed between PythonOperator tasks.
+The pipeline uses a JSON-safe XCom pattern (base64-encoded pickled payloads) to allow complex Python objects to be passed between `PythonOperator` tasks.
 
-## Project structure (brief)
+---
 
-- `dags/` — Airflow DAG and helper code
-  - `airflow.py` — DAG definition wiring the PythonOperator tasks
-- `dags/src/` — Python task implementations used by the DAG
-  - `lab.py` — load/preprocess/train/predict functions (also runnable as a script for quick local tests)
-- `dags/model/` — where scaler/wine_dataset_classification_model.pkl artifacts are written at runtime (created by tasks) in the virtual machine started by docker
+## Project Structure
+
+```
+dags/
+  airflow.py        # DAG definition and task wiring
+  src/
+    lab.py          # Load, preprocess, train, and predict functions
+  model/            # Runtime artifacts (created during execution)
+
+config/
+  airflow.cfg       # Local Airflow configuration
+```
+
+### Directory Overview
+
+- `dags/` — Airflow DAG definition and helper code
+- `dags/src/` — Python implementations for DAG tasks
+- `dags/model/` — Output location for scaler and model artifacts created during runtime
 - `config/airflow.cfg` — Airflow configuration used for local development
+
+---
 
 ## Setup (macOS / zsh)
 
-- Please setup docker as per the OS you are using.
-- [Docker Installation Guide](https://docs.docker.com/engine/install/)
+### 1. Install Docker
 
-1) Create and activate a virtual environment (recommended):
+This project runs Airflow using Docker Compose.
+
+Docker installation guide:  
+https://docs.docker.com/engine/install/
+
+---
+
+### 2. Create a Python Virtual Environment (Recommended)
+
+From the repository root:
 
 ```bash
-# create mlops-airflow-lab1 virtual environment (from repo root)
 python3 -m venv mlops-airflow-lab1
 source mlops-airflow-lab1/bin/activate
 ```
 
-2) Install Python dependencies locally:
+---
+
+### 3. Install Python Dependencies
 
 ```bash
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-3) Start Airflow (docker-compose) — this repo expects you to run Airflow with Docker Compose.
+---
+
+### 4. Start Airflow Using Docker Compose
 
 ```bash
-# from repo root
 docker compose up -d
-# wait for Airflow webserver/scheduler to be ready
 ```
 
-## Running via Airflow
+Wait until the Airflow webserver and scheduler are fully initialized.
 
-Once the Airflow stack is running you can open the Airflow web UI at:
+---
 
-- http://localhost:8080
-- username : airflow2
-- password : airflow2
+## Running the Pipeline via Airflow
 
-The DAG in this repository is named `wine_dataset_clustering_airflow`. In the UI you can:
+### Access Airflow Web UI
 
-- Find and enable (or trigger) `wine_dataset_clustering_airflow` on the DAGs page.
-- Trigger a run and then open the DAG graph or tree view to click into task instances.
-- View the logs for each PythonOperator task (load_data_task, data_preprocessing_task, build_save_model_task, load_model_task) to see the logger output and artifact paths.
+Open:
 
-Logs and task output are available in the UI by clicking a task instance and choosing "View Log".
+http://localhost:8080
 
-## Shut Down
+Credentials:
 
-1) Once the pipeline has completed successfully run the following command :
+- Username: `airflow2`
+- Password: `airflow2`
+
+---
+
+### DAG Name
+
+`wine_dataset_clustering_airflow`
+
+---
+
+### Running the DAG
+
+1. Locate `wine_dataset_clustering_airflow` in the DAGs list.
+2. Enable or trigger the DAG.
+3. Open Graph View or Tree View to inspect task execution.
+4. Click individual task instances to view logs.
+
+Tasks included in the workflow:
+
+- `load_data_task`
+- `data_preprocessing_task`
+- `build_save_model_task`
+- `load_model_task`
+
+Logs and task outputs are available through **View Log** in the Airflow UI.
+
+---
+
+## Shutdown
+
+After the pipeline completes:
 
 ```bash
 docker compose down
 ```
 
-2) This command shuts down the container that was launched.
+This command stops and removes the containers started by Docker Compose.
